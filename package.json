@@ -1,0 +1,39 @@
+{
+  "name": "senanextee-shop-manager",
+  "version": "1.0.0",
+  "description": "Shop Manager SenaNextee for Windows",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.senanext.desktop",
+    "productName": "Shop Manager SenaNextee",
+    "files": [
+      "main.js",
+      "preload.js",
+      "config.json",
+      "app/**"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "artifactName": "ShopManager-Setup-${version}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "portable": {
+      "artifactName": "ShopManager-Portable-${version}.${ext}"
+    },
+    "extraFiles": []
+  }
+}
