@@ -1,13 +1,8 @@
 name: Build Windows EXE
-
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
-
-permissions:
-  contents: write
-
+  push:
+    branches: [main]
 jobs:
   build:
     runs-on: windows-latest
@@ -16,35 +11,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Create config.json from secrets
-        shell: bash
-        run: |
-          printf '{"clientId":"%s","clientSecret":"%s"}' "$GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_SECRET" > config.json
-        env:
-          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-      - name: Install
-        run: npm install
-      - name: Build
-        run: npx electron-builder --win --publish never
+      - run: npm install
+      - run: npm run dist
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-exe
+          name: ShopManager-EXE
           path: dist/*.exe
-      - name: Prepare download folder
-        shell: bash
-        run: |
-          mkdir pages
-          cp dist/ShopManager-Setup-*.exe pages/
-      - name: Publish to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./pages
-          publish_branch: gh-pages
-          keep_files: true
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*.exe
