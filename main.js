@@ -1,7 +1,6 @@
 const { app, BrowserWindow, ipcMain, shell, safeStorage } = require('electron');
 const path = require('path'), fs = require('fs'), http = require('http'), crypto = require('crypto');
-let cfg = { clientId: '', clientSecret: '' };
-try { cfg = require('./config.json'); } catch (e) {}
+const cfg = require('./config.json');
 const SCOPES = 'https://www.googleapis.com/auth/drive.appdata openid https://www.googleapis.com/auth/userinfo.email';
 const FILE = 'senanextee-backup.json'; // same file the Android plugin uses
 let tok = { access: '', exp: 0, refresh: '', email: '' };
@@ -81,15 +80,10 @@ const api = {
   }
 };
 ipcMain.handle('drive', (e, m, a) => api[m](a));
-// Windows/Electron bug: after alert()/confirm() the page stops receiving keyboard input. Give focus back.
-ipcMain.on('refocus', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w && !w.isDestroyed()) { w.blur(); w.focus(); e.sender.focus(); } });
-const DIALOG_FIX = `(()=>{if(window.__dlgFix)return;window.__dlgFix=1;const f=()=>setTimeout(()=>{try{window.DesktopDrive.refocus()}catch(e){}},0);for(const n of ['alert','confirm','prompt']){const o=window[n];window[n]=function(){const r=o.apply(window,arguments);f();return r}}})()`;
 function createWindow() {
-  const w = new BrowserWindow({ width: 1280, height: 820, autoHideMenuBar: true, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true } });
+  const w = new BrowserWindow({ width: 1280, height: 820, minWidth: 1000, minHeight: 650, autoHideMenuBar: true, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true } });
   w.setMenuBarVisibility(false);
   w.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
-  w.webContents.on('dom-ready', () => { w.webContents.executeJavaScript(DIALOG_FIX).catch(() => {}); });
-  w.on('focus', () => { if (!w.isDestroyed()) w.webContents.focus(); });
   w.loadFile(path.join(__dirname, 'app', 'index.html'));
 }
 if (!app.requestSingleInstanceLock()) app.quit();
